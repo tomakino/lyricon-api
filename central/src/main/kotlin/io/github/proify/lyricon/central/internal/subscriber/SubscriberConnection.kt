@@ -30,6 +30,12 @@ internal class SubscriberConnection(
 
     val service = SubscriberServiceStub(this)
 
+    /** 订阅端最近一次收到的状态快照。 */
+    fun debugState(): SubscriberSession.Snapshot? = service.debugState()
+
+    /** 连接建立时间（毫秒时间戳）。 */
+    val createdAt: Long = System.currentTimeMillis()
+
     /** 当前有效的注册 Binder；死亡回调据此判断失效是否仍然成立。 */
     @Volatile
     private var binder: ISubscriberBinder? = binder

@@ -44,4 +44,7 @@ internal class SubscriberDirectory {
     fun unregister(connection: SubscriberConnection) {
         registry.unregister(connection)
     }
+
+    /** 当前订阅端连接快照。 */
+    fun snapshot(): List<SubscriberConnection> = registry.snapshot()
 }

@@ -47,4 +47,7 @@ internal class ConnectionRegistry<K : Any, C : RemoteConnection<K>> {
 
     /** 查询连接。 */
     fun get(key: K): C? = connections[key]
+
+    /** 当前连接快照。 */
+    fun snapshot(): List<C> = connections.values.toList()
 }

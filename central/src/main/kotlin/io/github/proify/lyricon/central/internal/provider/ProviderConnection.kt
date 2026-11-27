@@ -10,6 +10,7 @@ import android.os.IBinder
 import io.github.proify.lyricon.central.internal.binding.ProviderRemoteServiceStub
 import io.github.proify.lyricon.central.internal.connection.RemoteConnection
 import io.github.proify.lyricon.central.internal.player.ActivePlayerHub
+import io.github.proify.lyricon.central.internal.player.PlayerSession
 import io.github.proify.lyricon.core.connection.BinderDeathTracker
 import io.github.proify.lyricon.provider.IProviderBinder
 import io.github.proify.lyricon.provider.ProviderInfo
@@ -33,6 +34,12 @@ internal class ProviderConnection(
     override val key: ProviderInfo get() = providerInfo
 
     val service = ProviderRemoteServiceStub(this)
+
+    /** 提供端当前会话快照。 */
+    fun debugState(): PlayerSession.State? = service.debugState()
+
+    /** 连接建立时间（毫秒时间戳）。 */
+    val createdAt: Long = System.currentTimeMillis()
 
     /** 当前有效的注册 Binder；死亡回调据此判断失效是否仍然成立。 */
     @Volatile

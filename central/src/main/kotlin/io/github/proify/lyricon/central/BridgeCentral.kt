@@ -11,6 +11,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import androidx.core.content.ContextCompat
+import io.github.proify.lyricon.central.debug.CentralDebug
 import io.github.proify.lyricon.central.internal.CentralConstants
 import io.github.proify.lyricon.central.internal.util.ScreenStateMonitor
 
@@ -43,6 +44,7 @@ object BridgeCentral {
         if (::context.isInitialized) return
         context = appContext.applicationContext
         ScreenStateMonitor.initialize(appContext)
+        CentralDebug.initialize(appContext)
         ContextCompat.registerReceiver(
             context,
             receiver,

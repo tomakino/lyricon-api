@@ -12,8 +12,8 @@ package io.github.proify.lyricon.provider
  */
 object ProviderConstants {
 
-    /** 默认播放进度写入间隔，约 24 FPS。 */
-    const val DEFAULT_POSITION_UPDATE_INTERVAL: Long = 1000L / 24
+    /** 默认播放进度写入间隔，30 FPS。 */
+    const val DEFAULT_POSITION_UPDATE_INTERVAL: Long = 1000L / 30
 
     internal const val DEBUG: Boolean = false
 

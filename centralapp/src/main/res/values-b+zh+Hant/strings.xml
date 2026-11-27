@@ -1,0 +1,69 @@
+<!--
+  ~ Copyright 2026 Proify, Tomakino
+  ~ Licensed under the Apache License, Version 2.0
+  ~ http://www.apache.org/licenses/LICENSE-2.0
+  -->
+
+<resources>
+    <string name="app_name">詞幕服務</string>
+    <string name="xposed_description">詞幕 API 服務</string>
+    <string name="dashboard_title">詞幕服務看板</string>
+    <string name="dashboard_brand">詞幕服務看板</string>
+    <string name="dashboard_connecting">正在連線 Central 看板…</string>
+    <string name="dashboard_unavailable">找不到 Central 看板服務。請確認模組已啟用且 SystemUI 正在執行。點擊重試。</string>
+    <string name="dashboard_tab_providers">提供者</string>
+    <string name="dashboard_tab_subscribers">訂閱者</string>
+    <string name="dashboard_tab_details">詳情</string>
+    <string name="dashboard_tab_lyrics">歌詞</string>
+    <string name="dashboard_active_provider">目前作用中的提供者</string>
+    <string name="dashboard_no_active">尚無作用中的提供者</string>
+    <string name="dashboard_view_full_lyrics">檢視完整歌詞</string>
+    <string name="dashboard_provider">提供者</string>
+    <string name="dashboard_player">播放器</string>
+    <string name="dashboard_process">程序</string>
+    <string name="dashboard_lyrics">歌詞</string>
+    <string name="dashboard_lines">行</string>
+    <string name="dashboard_song">歌曲</string>
+    <string name="dashboard_artist">演出者</string>
+    <string name="dashboard_song_id">歌曲 ID</string>
+    <string name="dashboard_duration">長度</string>
+    <string name="dashboard_position">進度</string>
+    <string name="dashboard_lyric_type">歌詞類型</string>
+    <string name="dashboard_lyric_lines">歌詞行數</string>
+    <string name="dashboard_translation_lines">翻譯行數</string>
+    <string name="dashboard_show_translation">顯示翻譯</string>
+    <string name="dashboard_show_roma">顯示羅馬拼音</string>
+    <string name="dashboard_connected_at">連線時間</string>
+    <string name="dashboard_active">作用中</string>
+    <string name="dashboard_playback_state">播放狀態</string>
+    <string name="dashboard_playing">播放中</string>
+    <string name="dashboard_paused">已暫停</string>
+    <string name="dashboard_no_song">尚無歌曲</string>
+    <string name="dashboard_app">應用程式</string>
+    <string name="dashboard_package">套件名稱</string>
+    <string name="dashboard_provider_package">Provider 套件名稱</string>
+    <string name="dashboard_player_package">Player 套件名稱</string>
+    <string name="dashboard_active_provider_package">作用中的 Provider</string>
+    <string name="dashboard_active_player_package">作用中的 Player</string>
+    <string name="dashboard_not_receiving">未接收</string>
+    <string name="dashboard_yes">是</string>
+    <string name="dashboard_no">否</string>
+    <string name="dashboard_no_providers">尚無提供者</string>
+    <string name="dashboard_no_subscribers">尚無訂閱者</string>
+    <string name="dashboard_loading">正在載入…</string>
+    <string name="dashboard_loading_lyrics">正在載入歌詞…</string>
+    <string name="dashboard_waiting_player">等待播放器推送</string>
+    <string name="dashboard_no_structured_lyrics">尚無結構化歌詞</string>
+    <string name="dashboard_connection_lost">連線已中斷或索引不存在</string>
+    <string name="dashboard_full_lyrics">完整歌詞</string>
+    <string name="dashboard_metadata">中繼資料</string>
+    <string name="dashboard_text">純文字</string>
+    <string name="dashboard_theme">主題</string>
+    <string name="dashboard_theme_system">跟隨系統</string>
+    <string name="dashboard_theme_light">亮色</string>
+    <string name="dashboard_theme_dark">暗色</string>
+    <string name="dashboard_seconds_ago">秒前</string>
+    <string name="dashboard_minutes_ago">分鐘前</string>
+    <string name="dashboard_hours_ago">小時前</string>
+    <string name="dashboard_days_ago">天前</string>
+</resources>

@@ -84,8 +84,8 @@ data class RichLyricLine(
      * 返回规范化后的深拷贝，原对象不受影响。
      *
      * 先对三组 `*Words` 逐词规范化（丢弃无效词、修正持续时间、合并碎片、填充空隙），
-     * 再用结果重建 [text]、[secondary]、[translation]；对应 `*Words` 为 `null`
-     * 或空列表时保留原文本。
+     * 再用结果重建 [text]、[secondary]、[translation]；对应 `*Words` 为 `null`、
+     * 空列表，或规范化后为空列表时保留原文本。
      *
      * @return 规范化后的深拷贝
      */

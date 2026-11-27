@@ -7,6 +7,7 @@
 package io.github.proify.lyricon.central.internal.binding
 
 import io.github.proify.lyricon.central.CentralRegistry
+import io.github.proify.lyricon.central.internal.player.PlayerSession
 import io.github.proify.lyricon.central.internal.provider.ProviderConnection
 import io.github.proify.lyricon.provider.IRemoteService
 
@@ -27,6 +28,9 @@ internal class ProviderRemoteServiceStub(
     }
 
     override fun getPlayer(): RemotePlayerStub? = player
+
+    /** 提供端当前会话快照。 */
+    fun debugState(): PlayerSession.State? = player?.snapshot()
 
     /** 关闭播放命令桩并释放连接引用。 */
     fun close() {

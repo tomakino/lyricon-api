@@ -4,6 +4,8 @@
  * http://www.apache.org/licenses/LICENSE-2.0
  */
 
+@file:Suppress("unused")
+
 package io.github.proify.lyricon.subscriber.internal
 
 import android.content.Context
@@ -32,6 +34,7 @@ import java.util.concurrent.CopyOnWriteArraySet
 import java.util.concurrent.Executors
 import java.util.concurrent.RejectedExecutionException
 import java.util.concurrent.atomic.AtomicBoolean
+import kotlin.time.Duration.Companion.milliseconds
 
 /**
  * 默认订阅端实现。
@@ -310,7 +313,7 @@ internal class LyriconSubscriberImpl(
         private fun scheduleTimeout() {
             cancelTimeout()
             timeoutJob = scope.launch {
-                delay(CONNECT_TIMEOUT_MS)
+                delay(CONNECT_TIMEOUT_MS.milliseconds)
                 val generation = onTimeout()
                 if (generation != null) {
                     dispatchEvent(generation) {
@@ -342,7 +345,7 @@ internal class LyriconSubscriberImpl(
             if (!wantsConnection) return
             cancelRetry()
             retryJob = scope.launch {
-                delay(retryDelayMs)
+                delay(retryDelayMs.milliseconds)
                 if (!wantsConnection || destroyed.get()) return@launch
                 retryDelayMs = (retryDelayMs * 2).coerceAtMost(MAX_RETRY_DELAY_MS)
                 start(manual = false)

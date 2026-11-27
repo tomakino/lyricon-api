@@ -1,0 +1,817 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Central</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #f5f6f8;
+  --card: #ffffff;
+  --line: #e5e7eb;
+  --text: #111827;
+  --muted: #6b7280;
+  --accent: #2563eb;
+  --ok: #16a34a;
+  --warn: #d97706;
+  --subtle: #eef0f3;
+  --subtle-2: #fafbfc;
+  --badge: #f3f4f6;
+  --ok-bg: #f0fdf4;
+  --warn-bg: #fffbeb;
+  --info-bg: #eff6ff;
+  --bar: #ffffff;
+}
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0b0f17;
+  --card: #141a24;
+  --line: #263041;
+  --text: #e8edf5;
+  --muted: #98a4b7;
+  --accent: #60a5fa;
+  --ok: #4ade80;
+  --warn: #fbbf24;
+  --subtle: #1e2633;
+  --subtle-2: #19212c;
+  --badge: #1e2633;
+  --ok-bg: #062e1a;
+  --warn-bg: #33260a;
+  --info-bg: #0b2440;
+  --bar: #0b0f17;
+}
+
+* { box-sizing: border-box; }
+html, body {
+  margin: 0; background: var(--bg); color: var(--text);
+  -webkit-user-select: none; user-select: none;
+  -webkit-touch-callout: none; touch-action: pan-y;
+  overscroll-behavior: none;
+}
+body {
+  padding-top: var(--inset-top, 0px);
+  padding-right: var(--inset-right, 0px);
+  padding-bottom: var(--inset-bottom, 0px);
+  padding-left: var(--inset-left, 0px);
+  font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", "PingFang SC", "Microsoft YaHei", sans-serif;
+  -webkit-text-size-adjust: 100%;
+}
+body::before,
+body::after {
+  content: ""; position: fixed; left: 0; right: 0;
+  z-index: 20; pointer-events: none; background: var(--bar);
+}
+body::before { top: 0; height: var(--inset-top, 0px); }
+body::after { bottom: 0; height: var(--inset-bottom, 0px); }
+header {
+  position: sticky; top: var(--inset-top, 0px); z-index: 10;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  min-height: 56px; padding: 12px 16px;
+  background: var(--bar);
+  border-bottom: 1px solid var(--line);
+}
+.theme-select {
+  flex-shrink: 0; padding: 6px 8px; border-radius: 8px;
+  border: 1px solid var(--line); background: var(--card); color: var(--text);
+  font: inherit; font-size: 12px; appearance: none; -webkit-appearance: none;
+  outline: none; text-align: center;
+}
+.theme-select option { background: var(--card); color: var(--text); }
+.brand h1 { margin: 0; font-size: 20px; font-weight: 700; line-height: 1.2; }
+main { max-width: 900px; margin: 0 auto; padding: 14px; display: grid; gap: 12px; }
+.card {
+  background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+  padding: 14px; box-shadow: 0 1px 2px rgba(16,24,40,.04); min-width: 0;
+}
+.card h2 { margin: 0 0 10px; font-size: 12px; color: var(--muted); font-weight: 600; letter-spacing: .05em; text-transform: uppercase; }
+.active-song { font-size: 22px; font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
+.active-artist { color: var(--muted); margin-top: 2px; overflow-wrap: anywhere; }
+.active-head { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
+.progress { height: 6px; border-radius: 999px; background: var(--subtle); overflow: hidden; margin: 12px 0 6px; }
+.bar { height: 100%; width: 0; background: var(--accent); transition: width .35s linear; }
+.times { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px 16px; margin-top: 12px; }
+.field { min-width: 0; }
+.field dt { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+.field dd { margin: 2px 0 0; overflow-wrap: anywhere; }
+.field .sub { color: var(--muted); font-size: 12px; margin-top: 2px; }
+.badge {
+  display: inline-flex; align-items: center; border-radius: 999px; padding: 2px 8px;
+  font-size: 11px; font-weight: 600; background: var(--badge); color: var(--muted); white-space: nowrap;
+}
+.badge.ok { background: var(--ok-bg); color: var(--ok); }
+.badge.warn { background: var(--warn-bg); color: var(--warn); }
+.badge.info { background: var(--info-bg); color: var(--accent); }
+.tabs { display: flex; gap: 4px; padding: 4px; background: var(--subtle); border-radius: 10px; }
+.tabs a {
+  flex: 1; text-align: center; padding: 7px 10px; border-radius: 8px;
+  color: var(--muted); font-size: 13px; text-decoration: none;
+}
+.tabs a.active { background: var(--card); color: var(--text); box-shadow: 0 1px 2px rgba(16,24,40,.08); }
+.list { display: grid; gap: 8px; }
+.row {
+  display: grid; gap: 5px;
+  padding: 12px; border: 1px solid var(--line); border-radius: 12px;
+  background: var(--card); cursor: pointer;
+}
+.row:hover { background: var(--subtle-2); }
+.row .head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.row .name { font-weight: 600; font-size: 14px; overflow-wrap: anywhere; }
+.row .sub { color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
+.row .badges { display: flex; gap: 6px; flex-shrink: 0; }
+.empty { padding: 26px; text-align: center; color: var(--muted); }
+.back {
+  display: inline-flex; align-items: center; gap: 4px; background: none; border: 0;
+  padding: 0; color: var(--muted); font: inherit; font-size: 13px; cursor: pointer; margin-bottom: 8px;
+}
+.back:hover { color: var(--text); }
+.mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; }
+pre.meta {
+  margin: 8px 0 0; padding: 10px; background: var(--subtle-2); border: 1px solid var(--line);
+  border-radius: 10px; overflow: auto; font-size: 11px; line-height: 1.5;
+}
+.hide { display: none !important; }
+.lyrics-card { margin-top: 0; }
+.lyric-list {
+  display: grid; gap: 0; margin-top: 8px;
+  max-height: 460px; overflow: auto;
+  border-top: 1px solid var(--line);
+}
+.lyric-item {
+  display: grid; grid-template-columns: 70px minmax(0, 1fr); gap: 10px;
+  padding: 8px 0; border-bottom: 1px solid var(--line);
+}
+.lyric-time {
+  color: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+.lyric-item.current {
+  background: var(--info-bg); border-radius: 8px;
+}
+.lyric-item.current .lyric-text,
+.lyric-item.current .lyric-time { color: var(--accent); }
+.lyric-text { font-weight: 600; overflow-wrap: anywhere; }
+.lyric-sub { color: var(--muted); font-size: 12px; margin-top: 2px; overflow-wrap: anywhere; }
+.lyric-link {
+  background: none; border: 0; padding: 0; font: inherit;
+  color: var(--accent); cursor: pointer; text-align: left;
+}
+.lyric-link:hover { text-decoration: underline; }
+body.lyrics-mode {
+  height: 100vh; height: 100dvh; overflow: hidden;
+  display: flex; flex-direction: column;
+}
+body.lyrics-mode header { flex-shrink: 0; }
+body.lyrics-mode main {
+  flex: 1; min-height: 0; width: 100%;
+  display: flex; flex-direction: column;
+}
+body.lyrics-mode #view {
+  flex: 1; min-height: 0;
+  display: flex; flex-direction: column;
+}
+body.lyrics-mode .lyrics-card {
+  flex: 1; min-height: 0;
+  display: flex; flex-direction: column;
+}
+body.lyrics-mode .lyric-list {
+  flex: 1; min-height: 0; max-height: none;
+}
+@media (max-width: 560px) {
+  main { padding: 12px; }
+  .active-song { font-size: 19px; }
+  .row { padding: 10px; }
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <h1 data-i18n="dashboard_brand">Central</h1>
+  </div>
+  <select class="theme-select" id="theme-select" data-i18n-aria="dashboard_theme" aria-label="主题">
+    <option value="system" data-i18n="dashboard_theme_system">跟随系统</option>
+    <option value="light" data-i18n="dashboard_theme_light">亮色</option>
+    <option value="dark" data-i18n="dashboard_theme_dark">暗色</option>
+  </select>
+</header>
+
+<main>
+  <section class="card" id="active-card">
+    <h2 data-i18n="dashboard_active_provider">当前活跃提供者</h2>
+    <div id="active-body"></div>
+  </section>
+
+  <nav class="tabs">
+    <a href="#/providers" id="tab-providers" data-i18n="dashboard_tab_providers">提供者</a>
+    <a href="#/subscribers" id="tab-subscribers" data-i18n="dashboard_tab_subscribers">订阅者</a>
+  </nav>
+
+  <section id="view"></section>
+</main>
+
+<script>
+(function () {
+  'use strict';
+
+  document.addEventListener('contextmenu', function (event) {
+    event.preventDefault();
+  });
+  document.addEventListener('selectstart', function (event) {
+    event.preventDefault();
+  });
+
+  function t(key) {
+    if (window.AndroidInsets && AndroidInsets.getString) {
+      try {
+        var value = AndroidInsets.getString(key);
+        if (value && value !== key) return value;
+      } catch (e) {
+      }
+    }
+    return key;
+  }
+
+  function applyStaticI18n() {
+    var nodes = document.querySelectorAll('[data-i18n]');
+    for (var index = 0; index < nodes.length; index++) {
+      var key = nodes[index].getAttribute('data-i18n');
+      var value = t(key);
+      if (value !== key) nodes[index].textContent = value;
+    }
+    var ariaNodes = document.querySelectorAll('[data-i18n-aria]');
+    for (var ariaIndex = 0; ariaIndex < ariaNodes.length; ariaIndex++) {
+      var ariaKey = ariaNodes[ariaIndex].getAttribute('data-i18n-aria');
+      var ariaValue = t(ariaKey);
+      if (ariaValue !== ariaKey) ariaNodes[ariaIndex].setAttribute('aria-label', ariaValue);
+    }
+  }
+
+  var themeSelect = document.getElementById('theme-select');
+  var themeMedia = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+  var themeKey = 'central-theme';
+
+  function systemDark() {
+    if (window.AndroidInsets && AndroidInsets.isSystemDark) {
+      try {
+        return AndroidInsets.isSystemDark();
+      } catch (e) {
+      }
+    }
+    return !!(themeMedia && themeMedia.matches);
+  }
+
+  function applyTheme(mode) {
+    var dark = mode === 'dark' || (mode === 'system' && systemDark());
+    document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+    if (window.AndroidInsets && AndroidInsets.setDarkMode) {
+      try {
+        AndroidInsets.setDarkMode(dark);
+      } catch (e) {
+      }
+    }
+  }
+
+  window.onSystemThemeChanged = function () {
+    if (themeSelect.value === 'system') applyTheme('system');
+  };
+
+  window.handleBack = function () {
+    var route = state.route;
+    if (route.name === 'providerLyrics') {
+      history.replaceState(null, '', '#/providers/' + route.index);
+    } else if (route.name === 'subscriberLyrics') {
+      history.replaceState(null, '', '#/subscribers/' + route.index);
+    } else if (route.name === 'provider') {
+      history.replaceState(null, '', '#/providers');
+    } else if (route.name === 'subscriber') {
+      history.replaceState(null, '', '#/subscribers');
+    } else {
+      return false;
+    }
+    state.route = parseRoute();
+    render();
+    return true;
+  };
+
+  window.onHostResume = function () {
+    state.loading = false;
+    load();
+  };
+
+  function applyInsets(top, bottom, left, right) {
+    var root = document.documentElement;
+    root.style.setProperty('--inset-top', (top || 0) + 'px');
+    root.style.setProperty('--inset-bottom', (bottom || 0) + 'px');
+    root.style.setProperty('--inset-left', (left || 0) + 'px');
+    root.style.setProperty('--inset-right', (right || 0) + 'px');
+  }
+
+  window.applyInsets = applyInsets;
+
+  function syncInsets() {
+    if (!window.AndroidInsets) return;
+    try {
+      applyInsets(
+        AndroidInsets.getTop(),
+        AndroidInsets.getBottom(),
+        AndroidInsets.getLeft(),
+        AndroidInsets.getRight()
+      );
+    } catch (e) {
+    }
+  }
+
+  function initTheme() {
+    var mode = 'system';
+    try {
+      mode = localStorage.getItem(themeKey) || 'system';
+    } catch (e) {
+    }
+    if (mode !== 'system' && mode !== 'light' && mode !== 'dark') mode = 'system';
+    themeSelect.value = mode;
+    applyTheme(mode);
+  }
+
+  themeSelect.addEventListener('change', function () {
+    try {
+      localStorage.setItem(themeKey, themeSelect.value);
+    } catch (e) {
+    }
+    applyTheme(themeSelect.value);
+  });
+
+  if (themeMedia) {
+    var onThemeMedia = function () {
+      if (themeSelect.value === 'system') applyTheme('system');
+    };
+    if (themeMedia.addEventListener) themeMedia.addEventListener('change', onThemeMedia);
+    else if (themeMedia.addListener) themeMedia.addListener(onThemeMedia);
+  }
+
+  applyStaticI18n();
+  initTheme();
+  syncInsets();
+
+  var params = new URLSearchParams(location.search);
+  var token = params.get('token') || '';
+  var state = { snapshot: null, route: parseRoute(), loading: false, lyrics: null, lyricsKey: '' };
+
+  var els = {
+    activeCard: document.getElementById('active-card'),
+    activeBody: document.getElementById('active-body'),
+    view: document.getElementById('view'),
+    tabProviders: document.getElementById('tab-providers'),
+    tabSubscribers: document.getElementById('tab-subscribers')
+  };
+
+  function api(path) {
+    var url = path + (token ? (path.indexOf('?') >= 0 ? '&' : '?') + 'token=' + encodeURIComponent(token) : '');
+    return fetch(url, { headers: { Accept: 'application/json' } }).then(function (response) {
+      if (!response.ok) throw new Error('HTTP ' + response.status);
+      return response.json();
+    });
+  }
+
+  function parseRoute() {
+    var parts = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean);
+    if (parts[0] === 'subscribers') {
+      if (parts[1] === undefined) return { name: 'subscribers' };
+      return parts[2] === 'lyrics'
+        ? { name: 'subscriberLyrics', index: Number(parts[1]) }
+        : { name: 'subscriber', index: Number(parts[1]) };
+    }
+    if (parts[0] === 'providers') {
+      if (parts[1] === undefined) return { name: 'providers' };
+      return parts[2] === 'lyrics'
+        ? { name: 'providerLyrics', index: Number(parts[1]) }
+        : { name: 'provider', index: Number(parts[1]) };
+    }
+    return { name: 'providers' };
+  }
+
+  function fmtTime(ms) {
+    if (ms === null || ms === undefined || ms < 0) return '--:--';
+    var total = Math.floor(ms / 1000);
+    var m = Math.floor(total / 60);
+    var s = total % 60;
+    return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+  }
+
+  function fmtPrecise(ms) {
+    if (ms === null || ms === undefined || ms < 0) return '--:--.---';
+    var total = Math.floor(ms);
+    var m = Math.floor(total / 60000);
+    var s = Math.floor((total % 60000) / 1000);
+    var millis = total % 1000;
+    return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0') + '.' + String(millis).padStart(3, '0');
+  }
+
+  function fmtDate(ts) {
+    if (!ts) return '—';
+    try {
+      return new Date(ts).toLocaleString(undefined, { hour12: false });
+    } catch (e) {
+      return '—';
+    }
+  }
+
+  function fmtAgo(ts) {
+    if (!ts) return '—';
+    var delta = Date.now() - ts;
+    if (delta < 60000) return Math.max(0, Math.floor(delta / 1000)) + ' ' + t('dashboard_seconds_ago');
+    if (delta < 3600000) return Math.floor(delta / 60000) + ' ' + t('dashboard_minutes_ago');
+    if (delta < 86400000) return Math.floor(delta / 3600000) + ' ' + t('dashboard_hours_ago');
+    return Math.floor(delta / 86400000) + ' ' + t('dashboard_days_ago');
+  }
+
+  function text(value) {
+    return value === null || value === undefined || value === '' ? '—' : String(value);
+  }
+
+  function el(tag, className, value) {
+    var node = document.createElement(tag);
+    if (className) node.className = className;
+    if (value !== undefined && value !== null) node.textContent = value;
+    return node;
+  }
+
+  function field(label, value) {
+    var wrap = el('div', 'field');
+    var dt = el('dt', null, label);
+    var dd = el('dd', null, text(value));
+    wrap.appendChild(dt);
+    wrap.appendChild(dd);
+    return wrap;
+  }
+
+  function grid(fields) {
+    var node = el('dl', 'grid');
+    fields.forEach(function (pair) {
+      node.appendChild(field(pair[0], pair[1]));
+    });
+    return node;
+  }
+
+  function badge(label, kind) {
+    return el('span', 'badge' + (kind ? ' ' + kind : ''), label);
+  }
+
+  function renderActive(snapshot) {
+    var active = snapshot ? snapshot.active : null;
+    els.activeBody.textContent = '';
+    if (!active) {
+      els.activeBody.appendChild(el('div', 'empty', t('dashboard_no_active')));
+      return;
+    }
+
+    var head = el('div', 'active-head');
+    var meta = el('div');
+    meta.appendChild(el('div', 'active-song', active.songName || active.text || '—'));
+    meta.appendChild(el('div', 'active-artist', active.artist || ''));
+    head.appendChild(meta);
+    head.appendChild(badge(active.isPlaying ? t('dashboard_playing') : t('dashboard_paused'), active.isPlaying ? 'ok' : 'warn'));
+    els.activeBody.appendChild(head);
+
+    var duration = Math.max(0, active.duration || 0);
+    var position = Math.max(0, active.position || 0);
+    var percent = duration > 0 ? Math.min(100, position / duration * 100) : 0;
+    var progress = el('div', 'progress');
+    var bar = el('div', 'bar');
+    bar.style.width = percent.toFixed(2) + '%';
+    progress.appendChild(bar);
+    els.activeBody.appendChild(progress);
+    var times = el('div', 'times');
+    times.appendChild(el('span', null, fmtTime(position)));
+    times.appendChild(el('span', null, fmtTime(duration)));
+    els.activeBody.appendChild(times);
+
+    var fields = el('dl', 'grid');
+    fields.appendChild(field(t('dashboard_provider'), active.providerAppLabel || active.providerPackageName));
+    fields.appendChild(field(t('dashboard_player'), active.playerAppLabel || active.playerPackageName));
+    fields.appendChild(field(t('dashboard_process'), active.processName));
+
+    var lyricsField = el('div', 'field');
+    lyricsField.appendChild(el('dt', null, t('dashboard_lyrics')));
+    var lyricsValue = el('dd');
+    var lyricsLink = el('button', 'lyric-link', t('dashboard_view_full_lyrics'));
+    lyricsLink.type = 'button';
+    lyricsLink.addEventListener('click', function () {
+      openActiveLyrics(snapshot);
+    });
+    lyricsValue.appendChild(lyricsLink);
+    lyricsValue.appendChild(el('div', 'sub', active.lyricType + ' · ' + (active.lyricLines || 0) + ' ' + t('dashboard_lines')));
+    lyricsField.appendChild(lyricsValue);
+    fields.appendChild(lyricsField);
+    els.activeBody.appendChild(fields);
+  }
+
+  function openActiveLyrics(snapshot) {
+    var providers = snapshot.providers || [];
+    for (var index = 0; index < providers.length; index++) {
+      if (providers[index].active) {
+        location.hash = '#/providers/' + index + '/lyrics';
+        return;
+      }
+    }
+  }
+
+  function providerRow(provider, index) {
+    var row = el('div', 'row');
+    var head = el('div', 'head');
+    head.appendChild(el('div', 'name', provider.providerAppLabel || provider.providerPackageName));
+    var badges = el('div', 'badges');
+    if (provider.active) badges.appendChild(badge(t('dashboard_active'), 'info'));
+    badges.appendChild(badge(provider.isPlaying ? t('dashboard_playing') : t('dashboard_paused'), provider.isPlaying ? 'ok' : 'warn'));
+    head.appendChild(badges);
+    row.appendChild(head);
+    row.appendChild(el('div', 'sub', provider.providerPackageName + ' · ' + (provider.playerAppLabel || provider.playerPackageName) + (provider.processName ? ' · ' + provider.processName : '')));
+    row.appendChild(el('div', 'sub', (provider.songName || t('dashboard_no_song')) + (provider.artist ? ' · ' + provider.artist : '')));
+    row.addEventListener('click', function () {
+      location.hash = '#/providers/' + index;
+    });
+    return row;
+  }
+
+  function subscriberRow(subscriber, index) {
+    var row = el('div', 'row');
+    var head = el('div', 'head');
+    head.appendChild(el('div', 'name', subscriber.appLabel || subscriber.packageName));
+    var badges = el('div', 'badges');
+    badges.appendChild(badge(subscriber.isPlaying ? t('dashboard_playing') : t('dashboard_paused'), subscriber.isPlaying ? 'ok' : 'warn'));
+    head.appendChild(badges);
+    row.appendChild(head);
+    row.appendChild(el('div', 'sub', subscriber.packageName + ' · ' + subscriber.processName));
+    row.appendChild(el('div', 'sub', (subscriber.activeProviderPackageName || t('dashboard_not_receiving')) + (subscriber.songName ? ' · ' + subscriber.songName : '')));
+    row.addEventListener('click', function () {
+      location.hash = '#/subscribers/' + index;
+    });
+    return row;
+  }
+
+  function renderList(snapshot, kind) {
+    var list = el('div', 'list');
+    var items = kind === 'providers' ? (snapshot.providers || []) : (snapshot.subscribers || []);
+    if (items.length === 0) {
+      list.appendChild(el('div', 'card empty', kind === 'providers' ? t('dashboard_no_providers') : t('dashboard_no_subscribers')));
+      return list;
+    }
+    items.forEach(function (item, index) {
+      list.appendChild(kind === 'providers' ? providerRow(item, index) : subscriberRow(item, index));
+    });
+    return list;
+  }
+
+  function ensureLyrics(kind, index, songId) {
+    var key = kind + ':' + index + ':' + (songId || '');
+    if (state.lyricsKey === key) return;
+    state.lyricsKey = key;
+    state.lyrics = null;
+    api('/api/lyrics?kind=' + encodeURIComponent(kind) + '&index=' + index)
+      .then(function (data) {
+        if (state.lyricsKey === key) {
+          state.lyrics = data;
+          render();
+        }
+      })
+      .catch(function () {
+        if (state.lyricsKey === key) {
+          state.lyrics = { lines: [] };
+          render();
+        }
+      });
+  }
+
+  function renderLyricsCard(kind, index, songId) {
+    var key = kind + ':' + index + ':' + (songId || '');
+    ensureLyrics(kind, index, songId);
+
+    var card = el('div', 'card lyrics-card');
+    card.appendChild(el('h2', null, t('dashboard_full_lyrics')));
+    if (state.lyricsKey !== key || !state.lyrics) {
+      card.appendChild(el('div', 'empty', t('dashboard_loading_lyrics')));
+      return card;
+    }
+
+    var data = state.lyrics;
+    if (!data.lines || data.lines.length === 0) {
+      card.appendChild(el('div', 'empty', t('dashboard_no_structured_lyrics')));
+      return card;
+    }
+
+    var list = el('div', 'lyric-list');
+    data.lines.forEach(function (line) {
+      var item = el('div', 'lyric-item');
+      item.title = fmtPrecise(line.begin) + ' → ' + fmtPrecise(line.end);
+      item.appendChild(el('div', 'lyric-time', fmtPrecise(line.begin)));
+      var body = el('div');
+      body.appendChild(el('div', 'lyric-text', line.text || '♪'));
+      if (line.translation) body.appendChild(el('div', 'lyric-sub', line.translation));
+      if (line.roma) body.appendChild(el('div', 'lyric-sub', line.roma));
+      item.appendChild(body);
+      list.appendChild(item);
+    });
+    card.appendChild(list);
+    return card;
+  }
+
+  function renderProviderDetail(snapshot, index) {
+    var provider = (snapshot.providers || [])[index];
+    if (!provider) return el('div', 'card empty', t('dashboard_connection_lost'));
+    var card = el('div', 'card');
+    card.appendChild(grid([
+      [t('dashboard_provider'), provider.providerAppLabel],
+      [t('dashboard_provider_package'), provider.providerPackageName],
+      [t('dashboard_player'), provider.playerAppLabel],
+      [t('dashboard_player_package'), provider.playerPackageName],
+      [t('dashboard_process'), provider.processName],
+      [t('dashboard_connected_at'), fmtDate(provider.connectedAt) + ' (' + fmtAgo(provider.connectedAt) + ')'],
+      [t('dashboard_active'), provider.active ? t('dashboard_yes') : t('dashboard_no')],
+      [t('dashboard_playback_state'), provider.isPlaying ? t('dashboard_playing') : t('dashboard_paused')],
+      [t('dashboard_song'), provider.songName],
+      [t('dashboard_artist'), provider.artist],
+      [t('dashboard_song_id'), provider.songId],
+      [t('dashboard_duration'), fmtTime(provider.songDuration)],
+      [t('dashboard_position'), fmtTime(provider.position)],
+      [t('dashboard_lyric_type'), provider.lyricType],
+      [t('dashboard_lyric_lines'), String(provider.lyricLines || 0)],
+      [t('dashboard_translation_lines'), String(provider.translationLines || 0)],
+      [t('dashboard_show_translation'), provider.displayTranslation ? t('dashboard_yes') : t('dashboard_no')],
+      [t('dashboard_show_roma'), provider.displayRoma ? t('dashboard_yes') : t('dashboard_no')],
+      [t('dashboard_text'), provider.text]
+    ]));
+    if (provider.metadata) {
+      card.appendChild(el('h2', null, t('dashboard_metadata')));
+      card.appendChild(el('pre', 'meta', provider.metadata));
+    }
+    return card;
+  }
+
+  function renderSubscriberDetail(snapshot, index) {
+    var subscriber = (snapshot.subscribers || [])[index];
+    if (!subscriber) return el('div', 'card empty', t('dashboard_connection_lost'));
+    var card = el('div', 'card');
+    card.appendChild(grid([
+      [t('dashboard_app'), subscriber.appLabel],
+      [t('dashboard_package'), subscriber.packageName],
+      [t('dashboard_process'), subscriber.processName],
+      [t('dashboard_connected_at'), fmtDate(subscriber.connectedAt) + ' (' + fmtAgo(subscriber.connectedAt) + ')'],
+      [t('dashboard_active_provider_package'), subscriber.activeProviderPackageName],
+      [t('dashboard_active_player_package'), subscriber.activePlayerPackageName],
+      [t('dashboard_song'), subscriber.songName],
+      [t('dashboard_artist'), subscriber.artist],
+      [t('dashboard_song_id'), subscriber.songId],
+      [t('dashboard_lyric_lines'), String(subscriber.lyricLines || 0)],
+      [t('dashboard_playback_state'), subscriber.isPlaying ? t('dashboard_playing') : t('dashboard_paused')],
+      [t('dashboard_position'), fmtTime(subscriber.position)],
+      [t('dashboard_text'), subscriber.text]
+    ]));
+    return card;
+  }
+
+  function currentLyricsPosition(route, snapshot) {
+    var kind = route.name === 'providerLyrics' ? 'provider' : 'subscriber';
+    var item = kind === 'provider'
+      ? (snapshot.providers || [])[route.index]
+      : (snapshot.subscribers || [])[route.index];
+    return item && item.position >= 0 ? item.position : -1;
+  }
+
+  function updateLyricsHighlight() {
+    var items = els.view.querySelectorAll('.lyric-item');
+    if (!items.length || !state.snapshot || !state.lyrics || !state.lyrics.lines) return;
+    var position = currentLyricsPosition(state.route, state.snapshot);
+    var active = -1;
+    for (var index = 0; index < state.lyrics.lines.length; index++) {
+      if (state.lyrics.lines[index].begin <= position) active = index;
+      else break;
+    }
+    for (var i = 0; i < items.length; i++) {
+      items[i].classList.toggle('current', i === active);
+    }
+  }
+
+  function currentLyricsKey(route, snapshot) {
+    var kind = route.name === 'providerLyrics' ? 'provider' : 'subscriber';
+    var item = kind === 'provider'
+      ? (snapshot.providers || [])[route.index]
+      : (snapshot.subscribers || [])[route.index];
+    return kind + ':' + route.index + ':' + ((item && item.songId) || '');
+  }
+
+  function renderLyricsTab(snapshot, kind, index) {
+    var item = kind === 'provider'
+      ? (snapshot.providers || [])[index]
+      : (snapshot.subscribers || [])[index];
+    if (!item) return el('div', 'card empty', t('dashboard_connection_lost'));
+    return renderLyricsCard(kind, index, item.songId);
+  }
+
+  function render() {
+    var snapshot = state.snapshot;
+    var route = state.route;
+    var detail = route.name === 'provider' || route.name === 'subscriber';
+    var lyricsTab = route.name === 'providerLyrics' || route.name === 'subscriberLyrics';
+    var inDetail = detail || lyricsTab;
+
+    if (inDetail) {
+      var kind = (route.name === 'provider' || route.name === 'providerLyrics') ? 'provider' : 'subscriber';
+      els.tabProviders.textContent = t('dashboard_tab_details');
+      els.tabProviders.href = '#/' + kind + 's/' + route.index;
+      els.tabProviders.className = route.name === kind ? 'active' : '';
+      els.tabSubscribers.textContent = t('dashboard_tab_lyrics');
+      els.tabSubscribers.href = '#/' + kind + 's/' + route.index + '/lyrics';
+      els.tabSubscribers.className = route.name === kind + 'Lyrics' ? 'active' : '';
+    } else {
+      els.tabProviders.textContent = t('dashboard_tab_providers');
+      els.tabProviders.href = '#/providers';
+      els.tabProviders.className = route.name === 'providers' ? 'active' : '';
+      els.tabSubscribers.textContent = t('dashboard_tab_subscribers');
+      els.tabSubscribers.href = '#/subscribers';
+      els.tabSubscribers.className = route.name === 'subscribers' ? 'active' : '';
+    }
+
+    els.activeCard.className = 'card' + (inDetail ? ' hide' : '');
+
+    var lyricsRoute = route.name === 'providerLyrics' || route.name === 'subscriberLyrics';
+    document.body.classList.toggle('lyrics-mode', lyricsRoute);
+    if (lyricsRoute && snapshot && state.lyrics &&
+        state.lyricsKey === currentLyricsKey(route, snapshot) &&
+        els.view.querySelector('.lyric-list')) {
+      updateLyricsHighlight();
+      return;
+    }
+
+    els.view.textContent = '';
+    if (!snapshot) {
+      els.view.appendChild(el('div', 'card empty', t('dashboard_loading')));
+      renderActive(null);
+      return;
+    }
+
+    renderActive(snapshot);
+
+    if (route.name === 'providers') {
+      els.view.appendChild(renderList(snapshot, 'providers'));
+    } else if (route.name === 'subscribers') {
+      els.view.appendChild(renderList(snapshot, 'subscribers'));
+    } else if (route.name === 'provider') {
+      els.view.appendChild(renderProviderDetail(snapshot, route.index));
+    } else if (route.name === 'subscriber') {
+      els.view.appendChild(renderSubscriberDetail(snapshot, route.index));
+    } else if (route.name === 'providerLyrics') {
+      els.view.appendChild(renderLyricsTab(snapshot, 'provider', route.index));
+    } else {
+      els.view.appendChild(renderLyricsTab(snapshot, 'subscriber', route.index));
+    }
+
+    updateLyricsHighlight();
+  }
+
+  function load() {
+    if (state.loading) return;
+    state.loading = true;
+    api('/api/state')
+      .then(function (snapshot) {
+        state.snapshot = snapshot;
+        render();
+      })
+      .catch(function () {
+        render();
+      })
+      .finally(function () {
+        state.loading = false;
+      });
+  }
+
+  function onTabClick(event) {
+    event.preventDefault();
+    var href = event.currentTarget.getAttribute('href');
+    if (!href || href === location.hash) return;
+    try {
+      history.replaceState(null, '', href);
+    } catch (e) {
+      location.hash = href;
+      return;
+    }
+    state.route = parseRoute();
+    render();
+  }
+
+  els.tabProviders.addEventListener('click', onTabClick);
+  els.tabSubscribers.addEventListener('click', onTabClick);
+
+  window.addEventListener('hashchange', function () {
+    state.route = parseRoute();
+    render();
+  });
+
+  state.route = parseRoute();
+  render();
+  load();
+  window.setInterval(load, 1000);
+})();
+</script>
+</body>
+</html>

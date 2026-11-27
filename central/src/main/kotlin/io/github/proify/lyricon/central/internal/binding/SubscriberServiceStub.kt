@@ -6,9 +6,7 @@
 
 package io.github.proify.lyricon.central.internal.binding
 
-import android.os.Build
 import android.os.SharedMemory
-import androidx.annotation.RequiresApi
 import io.github.proify.lyricon.central.CentralRegistry
 import io.github.proify.lyricon.central.internal.subscriber.SubscriberConnection
 import io.github.proify.lyricon.central.internal.subscriber.SubscriberSession
@@ -27,6 +25,10 @@ internal class SubscriberServiceStub(
 
     private val closed = AtomicBoolean(false)
     private val subscription = SubscriberSession()
+
+    /** 订阅端最近一次收到的状态快照。 */
+    fun debugState(): SubscriberSession.Snapshot? =
+        if (closed.get()) null else subscription.snapshot()
 
     override fun setActivePlayerListener(listener: IActivePlayerListener?) {
         if (closed.get()) return

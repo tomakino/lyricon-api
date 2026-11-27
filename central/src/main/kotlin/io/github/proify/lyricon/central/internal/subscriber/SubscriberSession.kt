@@ -25,6 +25,49 @@ import java.nio.ByteBuffer
  */
 internal class SubscriberSession : ActivePlayerListener {
 
+    /** 最近一次收到的活跃播放器状态。 */
+    data class Snapshot(
+        val providerInfo: ProviderInfo?,
+        val song: Song?,
+        val text: String?,
+        val isPlaying: Boolean,
+        val position: Long,
+        val isDisplayTranslation: Boolean,
+        val isDisplayRoma: Boolean,
+    )
+
+    @Volatile
+    private var lastProviderInfo: ProviderInfo? = null
+
+    @Volatile
+    private var lastSong: Song? = null
+
+    @Volatile
+    private var lastText: String? = null
+
+    @Volatile
+    private var lastPlaying: Boolean = false
+
+    @Volatile
+    private var lastPosition: Long = 0L
+
+    @Volatile
+    private var lastTranslation: Boolean = false
+
+    @Volatile
+    private var lastRoma: Boolean = false
+
+    /** 订阅端最近一次收到的状态快照。 */
+    fun snapshot(): Snapshot = Snapshot(
+        providerInfo = lastProviderInfo,
+        song = lastSong,
+        text = lastText,
+        isPlaying = lastPlaying,
+        position = lastPosition,
+        isDisplayTranslation = lastTranslation,
+        isDisplayRoma = lastRoma,
+    )
+
     /** 订阅端的活跃播放器监听器。 */
     @Volatile
     var remoteListener: IActivePlayerListener? = null
@@ -41,6 +84,11 @@ internal class SubscriberSession : ActivePlayerListener {
     }
 
     override fun onActiveProviderChanged(providerInfo: ProviderInfo?) {
+        lastProviderInfo = providerInfo
+        if (providerInfo == null) {
+            lastSong = null
+            lastText = null
+        }
         if (providerInfo == null) {
             remoteListener?.onActiveProviderChanged(null)
             return
@@ -50,14 +98,18 @@ internal class SubscriberSession : ActivePlayerListener {
     }
 
     override fun onSongChanged(song: Song?) {
+        lastSong = song
+        lastText = null
         remoteListener?.onSongChanged(SongPayloadCache.encode(song))
     }
 
     override fun onPlaybackStateChanged(isPlaying: Boolean) {
+        lastPlaying = isPlaying
         remoteListener?.onPlaybackStateChanged(isPlaying)
     }
 
     override fun onPositionChanged(position: Long) {
+        lastPosition = position
         try {
             positionBuffer?.putLong(0, position)
         } catch (e: Exception) {
@@ -66,18 +118,23 @@ internal class SubscriberSession : ActivePlayerListener {
     }
 
     override fun onSeekTo(position: Long) {
+        lastPosition = position
         remoteListener?.onSeekTo(position)
     }
 
     override fun onSendText(text: String?) {
+        lastText = text
+        lastSong = null
         remoteListener?.onReceiveText(text)
     }
 
     override fun onDisplayTranslationChanged(isDisplayTranslation: Boolean) {
+        lastTranslation = isDisplayTranslation
         remoteListener?.onDisplayTranslationChanged(isDisplayTranslation)
     }
 
     override fun onDisplayRomaChanged(isDisplayRoma: Boolean) {
+        lastRoma = isDisplayRoma
         remoteListener?.onDisplayRomaChanged(isDisplayRoma)
     }
 
@@ -87,6 +144,9 @@ internal class SubscriberSession : ActivePlayerListener {
         positionMemory?.close()
         positionMemory = null
         remoteListener = null
+        lastProviderInfo = null
+        lastSong = null
+        lastText = null
     }
 
     /** 创建位置共享内存并映射。 */

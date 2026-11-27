@@ -4,7 +4,7 @@
  * http://www.apache.org/licenses/LICENSE-2.0
  */
 
-package io.github.proify.lyricon.core.xposed
+package io.github.proify.lyricon.central.xposed
 
 import android.app.Application
 import com.highcapable.yukihookapi.YukiHook
@@ -13,6 +13,7 @@ import com.highcapable.yukihookapi.hook.entity.YukiBaseHooker
 import com.highcapable.yukihookapi.hook.log.YLog
 import com.highcapable.yukihookapi.hook.xposed.YukiHookXposedModule
 import io.github.proify.lyricon.central.BridgeCentral
+import io.github.proify.lyricon.central.app.DashboardServer
 
 /**
  * Lyricon 的 Xposed 入口。
@@ -52,6 +53,7 @@ class HookEntry : YukiHookXposedModule {
             try {
                 BridgeCentral.initialize(app)
                 BridgeCentral.sendBootCompleted()
+                DashboardServer.start()
                 YLog.info(tag = TAG, msg = "Lyricon BridgeCentral initialized successfully.")
             } catch (e: Throwable) {
                 YLog.error(tag = TAG, e = e)

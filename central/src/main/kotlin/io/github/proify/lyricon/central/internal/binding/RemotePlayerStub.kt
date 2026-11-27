@@ -73,6 +73,9 @@ internal class RemotePlayerStub(
         }
     }
 
+    /** 当前播放会话快照。 */
+    fun snapshot(): PlayerSession.State = session.state
+
     /** 关闭命令桩：停止轮询、释放共享内存与协程作用域。 */
     fun close() {
         if (!closed.compareAndSet(false, true)) return

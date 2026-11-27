@@ -24,6 +24,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.nio.ByteBuffer
 import java.util.concurrent.CopyOnWriteArraySet
+import kotlin.time.Duration.Companion.milliseconds
 
 /**
  * 活跃播放器事件分发器。
@@ -138,7 +139,7 @@ internal class PlayerEventDispatcher : IActivePlayerListener.Stub() {
                 lastPosition = position
                 dispatch { it.onPositionChanged(position) }
             }
-            delay(POSITION_POLL_INTERVAL_MS)
+            delay(POSITION_POLL_INTERVAL_MS.milliseconds)
         }
     }
 

@@ -22,6 +22,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlin.time.Duration.Companion.milliseconds
 
 /**
  * 注册协调器：发送注册广播、管理连接超时与失败重试，并在中心服务重启后恢复注册。
@@ -157,7 +158,7 @@ internal class RegistrationFlow(
     private fun scheduleTimeout() {
         cancelTimeout()
         timeoutJob = scope.launch {
-            delay(CONNECTION_TIMEOUT_MS)
+            delay(CONNECTION_TIMEOUT_MS.milliseconds)
             connection.onRegistrationTimeout()
             registrationBinder.endAttempt(attempt)
             scheduleRetry()
@@ -170,7 +171,7 @@ internal class RegistrationFlow(
         if (!wantsConnection) return
         cancelRetry()
         retryJob = scope.launch {
-            delay(retryDelayMs)
+            delay(retryDelayMs.milliseconds)
             if (!wantsConnection) return@launch
             retryDelayMs = (retryDelayMs * 2).coerceAtMost(MAX_RETRY_DELAY_MS)
             start(manual = false)

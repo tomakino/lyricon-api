@@ -51,4 +51,7 @@ internal class ProviderDirectory(
     fun unregister(connection: ProviderConnection) {
         registry.unregister(connection)
     }
+
+    /** 当前提供端连接快照。 */
+    fun snapshot(): List<ProviderConnection> = registry.snapshot()
 }

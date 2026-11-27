@@ -13,6 +13,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.yield
+import kotlin.time.Duration.Companion.milliseconds
 
 /**
  * 播放位置轮询器：按固定间隔读取位置并回调。
@@ -52,7 +53,7 @@ internal class PositionTicker(
 
                 val remaining = nextTick - SystemClock.elapsedRealtime()
                 if (remaining > 0) {
-                    delay(remaining)
+                    delay(remaining.milliseconds)
                 } else {
                     nextTick = SystemClock.elapsedRealtime()
                     yield()

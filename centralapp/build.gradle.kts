@@ -15,8 +15,8 @@ android {
         minSdk = 29
         targetSdk = rootProject.extra["targetSdkVersion"] as Int
 
-        versionCode = 2
-        versionName = "1.0.1"
+        versionCode = 3
+        versionName = "1.1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -46,31 +46,30 @@ android {
     }
 
     compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_11
-        targetCompatibility = JavaVersion.VERSION_11
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
     }
 
-    packaging {
-        resources {
-            merges += "META-INF/xposed/*"
-        }
-    }
 }
 
 dependencies {
-    platform(libs.yukihook.bom).apply {
-        implementation(this)
-        ksp(this)
-    }
-
-    implementation(libs.yukihook.core)
     ksp(libs.yukihook.compiler)
 
-    implementation(libs.yukihook.extension.kavaref)
-    implementation(libs.yukihook.runtime.libxposed)
-
     implementation(project(":central"))
+    implementation(libs.androidx.appcompat)
+    implementation(libs.androidx.activity.ktx)
     implementation(libs.androidx.core.ktx)
+
+    implementation(libs.yukihook.core)
+    implementation(libs.yukihook.runtime.libxposed)
+    compileOnly(libs.libxposed.api)
+
+    implementation(libs.yukihook.extension.kavaref)
+
+    implementation(platform(libs.kavaref.bom))
+    implementation(libs.kavaref.core)
+    implementation(libs.kavaref.android)
+    implementation(libs.kavaref.extension)
 
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)

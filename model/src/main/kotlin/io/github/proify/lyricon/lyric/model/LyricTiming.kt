@@ -49,13 +49,22 @@ internal fun fillZeroDuration(begin: Long, end: Long, duration: Long): Long =
 /**
  * 规范化期的持续时间兜底。
  *
- * `duration <= 0` 时一律以 `end - begin` 为准，用于修正歌词源里
- * "duration 与 begin/end 不一致"的脏数据（`begin`/`end` 为唯一事实来源）。
+ * `duration > 0` 时原样保留；否则以 `end - begin` 为准，用于修正歌词源里
+ * "duration 缺失或为负"的脏数据。
  *
  * @param begin 开始时间（毫秒）
  * @param end 结束时间（毫秒）
  * @param duration 待校验的持续时间（毫秒）
- * @return 合法的持续时间（毫秒）；`end <= begin` 时返回非正值，交由上层决定是否剔除
+ * @return 规范化后的持续时间（毫秒）；`end <= begin` 时返回非正值，交由上层决定是否剔除
  */
 internal fun resolveDuration(begin: Long, end: Long, duration: Long): Long =
     if (duration > 0L) duration else end - begin
+
+/**
+ * 时间轴是否有效。
+ *
+ * 有效时间轴满足 `begin >= 0` 且 `end > begin`，与 [ILyricTiming] 的契约一致。
+ *
+ * @return 时间轴是否有效
+ */
+internal fun ILyricTiming.hasValidTiming(): Boolean = begin >= 0 && end > begin

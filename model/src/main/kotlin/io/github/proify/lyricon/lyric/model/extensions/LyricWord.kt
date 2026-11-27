@@ -6,15 +6,8 @@
 package io.github.proify.lyricon.lyric.model.extensions
 
 import io.github.proify.lyricon.lyric.model.LyricWord
+import io.github.proify.lyricon.lyric.model.hasValidTiming
 import io.github.proify.lyricon.lyric.model.resolveDuration
-
-/**
- * 占位词的兜底结束时间（毫秒）。
- *
- * 当整行单词的时间戳全部无效时会构造一个占位词，仅保证 `duration > 0`
- * 从而不被上层剔除，**不代表真实演唱时长**。
- */
-private const val PLACEHOLDER_WORD_END_MS = 100L
 
 /**
  * 规范化歌词单词列表。
@@ -26,98 +19,125 @@ private const val PLACEHOLDER_WORD_END_MS = 100L
  *
  * 规则说明：
  * - 空文本单词会被丢弃，空白文本会保留为分隔符；
+ * - 先按 `begin` 稳定排序再合并无效词；无时间词的排序锚点为其后第一个有效词，
+ *   末尾无时间词排在最后，因此乱序输入不会把分隔符拼到错误的词上；
  * - 时间有效的单词必须满足 `begin >= 0` 且 `end > begin`；
- * - 时间无效的单词会先缓存，之后按可用时间空隙填充，或合并到相邻有效单词；
+ * - 行首无时间词：纯空白没有承载位置，直接丢弃；含非空白文本时并入首个有效词前缀；
+ * - 行内无时间词：与前一有效词之间存在空隙时，用
+ *   `[前一有效词 end, 当前词 begin)` 生成分隔词承载文本；没有空隙时并入前一有效词后缀；
+ * - 列表末尾残留的无时间词并入最后一个有效词后缀；
+ * - 整组词都没有有效时间时丢弃全部词，返回空列表（不构造占位词）；
  * - `duration > 0` 会保留；`duration <= 0` 时使用 `end - begin` 兜底；
  * - ASCII 字母/数字片段之间如果没有空白分隔符，会按同一个英文单词合并。
  *
- * @return 规范化后的新列表；原列表不含任何有效文本时返回空列表
+ * @return 规范化后的新列表；原列表不含任何文本，或所有词都无有效时间时返回空列表
  *
  * @see LyricWord
  */
 fun List<LyricWord>.normalize(): List<LyricWord> {
     // 0. 只处理副本：本函数承诺不修改调用方传入的单词对象
-    val source = map { it.deepCopy() }
+    val words = mapNotNull { word ->
+        if (word.text.isNullOrEmpty()) null else word.deepCopy()
+    }.sortedByBeginKeepingSeparators()
 
-    // 1. 过滤掉没有文本内容的单词
-    val validTextWords = source.filter { !it.text.isNullOrEmpty() }
-
-    if (validTextWords.isEmpty()) {
+    if (words.isEmpty()) {
         return emptyList()
     }
 
-    val result = ArrayList<LyricWord>(validTextWords.size)
-    val invalidBuffer = ArrayList<LyricWord>()
-
+    val result = ArrayList<LyricWord>(words.size)
+    val pendingText = StringBuilder()
     var lastEndTime = 0L
 
-    for (word in validTextWords) {
-        // 判断单词时间是否有效: 开始时间必须非负,且结束时间必须大于开始时间
-        val isTimeValid = word.begin >= 0 && word.end > word.begin
+    for (word in words) {
+        if (!word.hasValidTiming()) {
+            // 时间无效的单词先缓存文本，等下一个有效词决定承载位置
+            pendingText.append(word.text.orEmpty())
+            continue
+        }
 
-        if (isTimeValid) {
-            // --- 处理堆积的无效单词 ---
-            if (invalidBuffer.isNotEmpty()) {
-                val combinedText = invalidBuffer.joinToString("") { it.text ?: "" }
+        if (pendingText.isNotEmpty()) {
+            val text = pendingText.toString()
+            pendingText.setLength(0)
+
+            if (result.isEmpty()) {
+                // 行首无时间词：纯空白直接丢弃，其余并入首词前缀
+                if (text.isNotBlank()) {
+                    word.text = text + word.text.orEmpty()
+                }
+            } else {
                 val gap = word.begin - lastEndTime
-
                 if (gap > 0) {
-                    // 情况 A: 存在时间空隙, 用空隙承载缓冲文本(不额外占用相邻词的时间)
+                    // 情况 A: 存在时间空隙, 用空隙承载文本(不额外占用相邻词的时间)
                     result.add(
                         LyricWord(
                             begin = lastEndTime,
                             end = word.begin,
-                            text = combinedText
+                            text = text
                         )
                     )
                 } else {
-                    // 情况 B: 空间不足,需要合并文本
-                    if (result.isNotEmpty()) {
-                        // 如果有前一个单词,合并到前一个单词后面 (Suffix)
-                        val prev = result.last()
-                        prev.text = (prev.text ?: "") + combinedText
-                    } else {
-                        // 如果没有前一个单词(即无效单词在整个列表最前面且空间不足),合并到当前单词前面 (Prefix)
-                        word.text = combinedText + (word.text ?: "")
-                    }
+                    // 情况 B: 空间不足, 合并到前一个单词后面 (Suffix)
+                    val previous = result.last()
+                    previous.text = previous.text.orEmpty() + text
                 }
-                invalidBuffer.clear()
             }
-
-            // --- 处理当前有效单词 ---
-            // duration 无效(<=0)时以 begin/end 为唯一事实来源兜底
-            word.duration = resolveDuration(word.begin, word.end, word.duration)
-            result.add(word)
-
-            // 更新最后结束时间
-            lastEndTime = word.end
-        } else {
-            // 当前单词时间无效,加入缓冲区等待处理
-            invalidBuffer.add(word)
         }
+
+        // duration 无效(<=0)时以 begin/end 为唯一事实来源兜底
+        word.duration = resolveDuration(word.begin, word.end, word.duration)
+        result.add(word)
+
+        // 更新最后结束时间
+        lastEndTime = word.end
+    }
+
+    // 整组词都没有有效时间：直接丢弃，不构造占位词
+    if (result.isEmpty()) {
+        return emptyList()
     }
 
     // --- 处理列表末尾残留的无效单词 ---
-    if (invalidBuffer.isNotEmpty()) {
-        val combinedText = invalidBuffer.joinToString("") { it.text ?: "" }
+    if (pendingText.isNotEmpty()) {
+        // 如果前面有单词,合并到最后一个单词的后缀
+        val lastWord = result.last()
+        lastWord.text = lastWord.text.orEmpty() + pendingText.toString()
+    }
 
-        if (result.isNotEmpty()) {
-            // 如果前面有单词,合并到最后一个单词的后缀
-            val lastWord = result.last()
-            lastWord.text = (lastWord.text ?: "") + combinedText
+    return result.mergeAsciiFragments()
+}
+
+/**
+ * 按 `begin` 稳定排序，同时保持无时间词与相邻有效词的相对位置。
+ *
+ * 无时间词（分隔符）以**其后第一个有效词**的 `begin` 作为排序锚点，末尾无时间词
+ * 排在最后。有序输入直接返回当前列表，避免多余分配；乱序输入才生成新列表。
+ */
+private fun List<LyricWord>.sortedByBeginKeepingSeparators(): List<LyricWord> {
+    if (size < 2) return this
+
+    val keys = LongArray(size)
+    var nextValidBegin = Long.MAX_VALUE
+
+    for (index in indices.reversed()) {
+        val word = this[index]
+        if (word.hasValidTiming()) {
+            nextValidBegin = word.begin
+            keys[index] = word.begin
         } else {
-            // 如果全是无效单词 (孤立情况),创建一个最小可渲染的占位词
-            result.add(
-                LyricWord(
-                    begin = 0,
-                    end = PLACEHOLDER_WORD_END_MS,
-                    text = combinedText
-                )
-            )
+            keys[index] = nextValidBegin
         }
     }
 
-    return result.sortedByBegin().mergeAsciiFragments()
+    var isOrdered = true
+    for (index in 1 until size) {
+        if (keys[index] < keys[index - 1]) {
+            isOrdered = false
+            break
+        }
+    }
+    if (isOrdered) return this
+
+    return indices.sortedBy { keys[it] }.map { this[it] }
 }
 
 /**
@@ -130,6 +150,7 @@ private fun List<LyricWord>.mergeAsciiFragments(): List<LyricWord> {
     if (size < 2) return this
 
     val result = ArrayList<LyricWord>(size)
+    var hasMerged = false
 
     for (word in this) {
         val previous = result.lastOrNull()
@@ -139,12 +160,13 @@ private fun List<LyricWord>.mergeAsciiFragments(): List<LyricWord> {
             previous.end = maxOf(previous.end, word.end)
             // 合并后跨度已变，按 begin/end 重新派生 duration，避免累加放大历史误差
             previous.duration = resolveDuration(previous.begin, previous.end, 0L)
+            hasMerged = true
         } else {
             result.add(word)
         }
     }
 
-    return result
+    return if (hasMerged) result else this
 }
 
 private fun LyricWord.canMergeAsciiFragment(next: LyricWord): Boolean =
