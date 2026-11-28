@@ -1,12 +1,8 @@
 # Lyricon API
 
-Lyricon API 是词幕（Lyricon）的歌词接入 SDK，把歌词从音乐 App 送到歌词展示端。
-
 - **音乐 App** 接入 `provider`：上报当前歌曲、歌词和播放进度。
 - **展示端** 接入 `subscriber`：订阅当前活跃播放器，拿到歌词与状态。
 - 两端互不相识，由系统侧的词幕服务负责调度。
-
-使用前需安装词幕服务，系统要求 Android 8.1 及以上。
 
 ```mermaid
 flowchart LR
