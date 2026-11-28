@@ -2,6 +2,8 @@
 
 用于订阅当前活跃播放器歌词、播放状态和显示配置。
 
+在此之前，您必须确保安装[词幕服务](https://github.com/tomakino/lyricon-api/releases)
+
 ## 1. 依赖
 
 ![provider version](https://img.shields.io/maven-central/v/io.github.proify.lyricon/subscriber)

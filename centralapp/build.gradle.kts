@@ -60,10 +60,10 @@ dependencies {
     implementation(libs.androidx.activity.ktx)
     implementation(libs.androidx.core.ktx)
 
-    implementation(libs.yukihook.core)
-    implementation(libs.yukihook.runtime.libxposed)
     compileOnly(libs.libxposed.api)
 
+    implementation(libs.yukihook.core)
+    implementation(libs.yukihook.runtime.libxposed)
     implementation(libs.yukihook.extension.kavaref)
 
     implementation(platform(libs.kavaref.bom))
